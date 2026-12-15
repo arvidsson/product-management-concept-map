@@ -184,6 +184,55 @@
   .practice-key { display: inline-flex; gap: 6px; align-items: center; }
   .practice-key::before { content: ''; width: 11px; height: 11px; border-radius: 3px; border: 1px solid #39816b; background: #eaf6ef; }
   .practice-key.concept::before { background: #fff3db; border-color: #a66e22; }
+  #example-directory { margin: 20px 0 0; border-block: 1px solid var(--line); padding: 14px 0; }
+  #example-directory summary { color: var(--green); font-weight: 650; cursor: pointer; }
+  #example-directory nav { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(210px,100%),1fr)); gap: 16px; }
+  #example-directory h3 { font-size: 15px; margin-bottom: 6px; }
+  #example-directory a { display: block; padding-block: 4px; font-size: 14px; }
+  .lab { --sea: #116657; --blue: #355c89; --amber: #ab501f; container-type: inline-size; }
+  .lab .eyebrow { font-size: 11px; color: var(--green); text-transform: uppercase; letter-spacing: .075em; font-weight: 700; }
+  .lab h3 { line-height: 1.28; margin: 4px 0 7px; }
+  .lab .actions, .lab .pair { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
+  .lab .actions { align-items: center; }
+  .lab .actions button { padding: 4px 7px; color: var(--green); background: white; font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 6px; }
+  .lab .actions button:hover { background: var(--wash); }
+  .lab .fields { display: grid; gap: 0 16px; margin: 6px 0 10px; }
+  @container (min-width: 320px) { .lab .fields.paired { grid-template-columns: 1fr 1fr; } }
+  .lab label { margin: 6px 0 0; font-size: 13px; min-width: 0; }
+  .lab input[type=range] { display: block; height: 26px; margin: 0; }
+  .lab label b { color: var(--sea); }
+  .lab select { display: block; padding: 7px 4px; width: 100%; background: white; font: inherit; color: var(--ink); border: 1px solid #acc8b8; border-radius: 6px; margin-top: 3px; }
+  .lab input[type=checkbox] { accent-color: var(--green); width: 18px; height: 18px; margin: 0; flex-shrink: 0; }
+  .lab .check { display: flex; align-items: center; gap: 7px; padding-block: 6px; }
+  .lab .plot { font-size: 13px; }
+  .lab .rail { display: flex; background: #edf2ef; border-radius: 4px; height: 12px; margin: 3px 0 8px; overflow: hidden; }
+  .lab .rail i { background: var(--sea); }
+  .lab .rail i + i { background: var(--blue); }
+  .lab .rail i + i + i { background: var(--amber); }
+  .lab .risk { color: #913f18; }
+  .lab output { background: var(--wash); padding: 9px 10px; border-radius: 6px; font-size: 14px; }
+  .lab details { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .lab summary { cursor: pointer; font-weight: 600; color: var(--green); }
+  .lab .curves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+  .lab .curves svg { width: 100%; display: block; }
+  .lab .jobs { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 4px; margin: 4px 0 10px; }
+  .lab .jobs span { padding: 7px 0; border-radius: 4px; text-align: center; background: #edf2ef; font-weight: 600; }
+  .lab .jobs .done { color: white; background: var(--sea); }
+  .lab .branch { border-left: 2px solid #9bb9ad; margin: 5px 0 8px 10px; padding-left: 12px; }
+  .lab .interval { position: relative; margin: 14px 4px 6px; height: 32px; background: linear-gradient(90deg, #f8ece5 41.667%, #edf2ef 41.667% 58.333%, #d8eee4 58.333%); }
+  .lab .interval i { position: absolute; top: 14px; background: #163b36; height: 4px; }
+  .lab .interval b { position: absolute; top: 10px; height: 12px; width: 12px; transform: translateX(-50%); border-radius: 50%; background: #163b36; }
+  .lab .interval em { position: absolute; top: 0; height: 100%; border-left: 1px dashed #47645f; }
+  .lab .ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  @media (pointer:coarse) {
+    .lab .actions button, .lab select, .lab .check, .lab input[type=range] { min-height: 40px; }
+  }
+  .lab .schedule { display: grid; grid-template-columns: minmax(76px,30%) repeat(8,1fr); gap: 3px; margin-block: 7px; }
+  .lab .schedule span { align-content: center; min-height: 23px; }
+  .lab .jobs { font-size: 12px; }
+  .lab .net { position: relative; }
+  .lab .net::after { content: ''; position: absolute; left: 50%; height: 100%; border-left: 1px solid var(--ink); }
+  .lab details:has(.fields) { margin: 0 0 12px; }
 </style>
 </head>
 <body>
@@ -228,6 +277,10 @@
       <p>Use this map to explore how product teams decide what to build, where to invest and how to tell whether a change helped.</p>
       <p>Start with the map or search for a concept. Follow the arrows to see how ideas connect. On a concept page, choose <strong>Read note</strong> for a short explanation. Select any box inside a note to read about that idea.</p>
       <a class="start" href="#index">Explore core concepts →</a> <a class="method-link" href="#methods">Browse methods and practices →</a>
+      <details id="example-directory">
+        <summary>Explore 20 interactive examples</summary>
+        <nav aria-label="Interactive examples"></nav>
+      </details>
       <h2>Two companies you’ll meet</h2>
       <p>The examples follow two fictional subscription companies. Each faces a recurring question.</p>
       <div class="cases">
@@ -487,7 +540,7 @@
   }
   function readRoute() {
     const [path, mode] = location.hash.slice(1).split('?');
-    return [path === 'methods' || Object.hasOwn(notes, path) || Object.hasOwn(diagrams, path) ? path : 'home', mode === 'note'];
+    return [path === 'methods' || Object.hasOwn(notes, path) || Object.hasOwn(diagrams, path) ? path : 'home', mode === 'note' || mode === 'example' ? mode : null];
   }
   function clearSearch() {
     results.hidden = true;
@@ -606,6 +659,720 @@
       link.append(node);
     }
   }
+  // Self-contained examples use local controls and fixed, illustrative scenarios.
+  const interactiveExamples = (() => {
+    const models = new Map();
+    const register = (id, model) => models.set(id, model);
+    const range = (name, min, max, initial, unit = '', step = 1) => ({ name, min, max, initial, unit, step });
+    const choose = (name, options, initial = 0) => ({ name, options, initial });
+    const toggle = (name, initial = false) => ({ name, initial, checkbox: true });
+    const num = (n) => Number(n.toFixed(2)).toLocaleString('en-US');
+    const pct = (n) => num(n) + '%';
+    const money = (n) => (n < 0 ? '−' : '') + '$' + num(Math.abs(n));
+    const days = (n) => num(n) + (n === 1 ? ' day' : ' days');
+    const pair = (label, value) => `<div class="pair"><span>${label}</span><strong>${value}</strong></div>`;
+    const rail = (values, max, colors = []) =>
+      `<div class="rail" aria-hidden="true">${values
+        .map(
+          (v, i) =>
+            `<i style="width:${(100 * v) / max}%;background-color:${
+              colors[i] ? 'var(--' + colors[i] + ')' : ''
+            }"></i>`
+        )
+        .join('')}</div>`;
+    const bar = (label, value, max, caption = num(value), color = 'sea') =>
+      pair(label, caption) + rail([value], max, [color]);
+    const compare = (a, b, units = num) => {
+      const max = Math.max(a[1], b[1], 1);
+      return bar(a[0], a[1], max, units(a[1])) + bar(b[0], b[1], max, units(b[1]), 'blue');
+    };
+    const netBar = (label, value) => {
+      const width = (Math.abs(value) / 14000) * 50;
+      const offset = value < 0 ? 50 - width : 50;
+      return (
+        pair(label, money(value)) +
+        `<div class="rail net" aria-hidden="true"><i style="margin-left:${offset}%;width:${width}%;background:var(--${
+          value < 0 ? 'amber' : 'sea'
+        })"></i></div>`
+      );
+    };
+    const line = (x1, y1, x2, y2, stroke) =>
+      `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}"/>`;
+
+    // Investing and sequencing
+    register('methods/rice-scoring', {
+      title: 'What would change the ranking?',
+      intro:
+        'Compare two ways to help studios get paid this quarter. Adjust the estimates for clearer references or edit the reminder change.',
+      paired: true,
+      fields: [300, 250].flatMap((reach, i) => [
+        range('Studios reached', 50, 600, reach, '', 10),
+        range('Impact', 0.5, 3, 2, '', 0.5),
+        range('Confidence', 10, 100, i ? 90 : 80, '%', 5),
+        range('Person-months', 1, 8, 3, '', 0.5),
+      ]),
+      extra: 'Edit reminder estimates',
+      explain:
+        'Multiply reach by impact and confidence as a fraction, then divide by person-months. Use the same impact scale and quarter for both proposals.',
+      draw([reach, impact, confidence, effort, otherReach, otherImpact, otherConfidence, otherEffort]) {
+        const benefit = (reach * impact * confidence) / 100;
+        const score = benefit / effort;
+        const other = (otherReach * otherImpact * otherConfidence) / (100 * otherEffort);
+        const winner =
+          Math.abs(score - other) < 1e-8
+            ? 'The proposals tie.'
+            : score > other
+            ? 'References lead.'
+            : 'Reminders lead.';
+        return [
+          compare(['Clearer references', score], ['Reminders', other]),
+          `${winner} The proposals score equally when references take ${num(benefit / other)} person-months.`,
+        ];
+      },
+    });
+
+    register('concepts/cost-of-delay', {
+      title: 'What does another week cost?',
+      intro: 'Compare recurring payment errors with a one-time event that needs invoice branding by week four.',
+      fields: [range('Delivery week', 0, 8, 4)],
+      explain:
+        'Each week of errors adds $600 in corrections. Branding loses its entire $3,000 benefit if delivered after week four. Both curves show cumulative loss from delaying delivery.',
+      draw([week]) {
+        const points = Array.from({ length: 9 }, (_, i) => i * 36 + 6 + ',' + (106 - i * 12)).join(' ');
+        const x = 6 + week * 36;
+        const chart = `<svg viewBox="0 0 300 114" width="100%" aria-hidden="true">
+            <path d="M6 4V106H294" fill="none" stroke="#a6bbb4"/>
+            <polyline points="${points}" stroke="#116657" stroke-width="3" fill="none"/>
+            <path d="M6 106H150V46H294" stroke="#ab501f" stroke-width="3" stroke-dasharray="6 3" fill="none"/>
+            ${line(x, 4, x, 110, '#163b36')}<circle cx="${x}" cy="${106 - week * 12}" r="5" fill="#116657"/>
+            <rect x="${x - 4}" y="${week > 4 ? 42 : 102}" width="8" height="8" fill="#ab501f"/></svg>`;
+        return [
+          chart +
+            '<div class="ticks"><span>Now</span><span>Deadline · 4</span><span>Week 8</span></div>' +
+            pair('● Payment errors', money(600 * week)) +
+            pair('<span class="risk">■ Missed event</span>', money(week > 4 ? 3000 : 0)),
+          week === 8
+            ? 'The event has passed. Payment errors still add $600 each week.'
+            : `One more week adds $600 in corrections and ${money(week === 4 ? 3000 : 0)} in lost event value.`,
+        ];
+      },
+    });
+
+    register('concepts/value-effort-curve', {
+      title: 'How much value has arrived so far?',
+      intro: 'Compare six possible payoffs for the same ten rounds of work.',
+      fields: [range('Rounds invested', 0, 10, 3, ' / 10')],
+      explain:
+        'These are illustrative shapes on a common scale of 0 to 100. The line shows the full scenario. The dot marks the value earned so far. The two steps unlock at rounds one and eight.',
+      draw([round]) {
+        const profiles = [
+          ['Quick win', (t) => (1 - Math.exp(-5 * t)) / (1 - Math.exp(-5))],
+          ['One-off fix', (t) => +(t >= 0.1)],
+          ['Steady gains', (t) => t],
+          ['S-curve', (t) => t * t * (3 - 2 * t)],
+          ['J-curve', (t) => t ** 4],
+          ['Late unlock', (t) => +(t >= 0.8)],
+        ];
+        const plots = profiles.map(([name, fn], i) => {
+          const y = (t) => 55 - 49 * fn(t);
+          const x = 5 + 14 * round;
+          const path =
+            i === 1 || i === 5
+              ? `M5 55H${i === 1 ? 19 : 117}V6H145`
+              : Array.from({ length: 101 }, (_, j) => `${j ? 'L' : 'M'}${5 + 1.4 * j} ${y(j / 100)}`).join('');
+          return `<div>${pair(name, Math.round(fn(round / 10) * 100))}
+              <svg viewBox="0 0 150 61" aria-hidden="true">
+              <rect x="5" y="6" width="${x - 5}" height="49" fill="#e2f1e9"/>
+              ${line(5, 55, 145, 55, '#a6bbb4')}${line(x, 4, x, 56, '#47645f')}
+              <path d="${path}" fill="none" stroke="#116657" stroke-width="2.5"/>
+              <circle cx="${x}" cy="${y(round / 10)}" r="4" fill="#ab501f"/></svg></div>`;
+        });
+        return [
+          '<div class="curves">' + plots.join('') + '</div>',
+          round === 0
+            ? 'All six start at zero. What evidence would you ask for next?'
+            : round < 8
+            ? 'The late unlock still shows zero. What would tell you it is getting closer?'
+            : round < 10
+            ? 'The late unlock now matches the one-off fix. How long did each take?'
+            : 'All six reach 100. An early review would have told six different stories.',
+        ];
+      },
+    });
+
+    register('concepts/opportunity-cost', {
+      title: 'Which benefit will we give up?',
+      intro:
+        'One team can finish one change per month. Choose what starts now and when the other project can begin.',
+      fields: [
+        choose('Start now', ['Dinner suggestions', 'Accurate grocery lists']),
+        range('Delay to the other project', 1, 6, 2, ' months'),
+        toggle('Suggestions need the seasonal launch', true),
+      ],
+      explain:
+        'Over six months, suggestions help 80 households per month and accurate lists help 100. A seasonal launch closes after the first month. Count the household-months the deferred project loses compared with starting now. Each option uses the same team. The project that starts now earns its full six-month benefit.',
+      draw([choice, delay, seasonal]) {
+        const lostLists = delay * 100;
+        const lostSuggestions = seasonal ? 480 : delay * 80;
+        const lost = choice ? lostSuggestions : lostLists;
+        const missed = choice && seasonal;
+        return [
+          bar('Suggestions first', 1080 - lostLists, 1080, num(1080 - lostLists), 'sea') +
+            bar('Lists first', 1080 - lostSuggestions, 1080, num(1080 - lostSuggestions), 'blue') +
+            '<small>Total household-months of benefit over six months</small>',
+          `Delaying ${choice ? 'suggestions' : 'lists'} costs ${num(lost)} household-months. ${
+            missed
+              ? 'The launch window closed.'
+              : delay === 6
+              ? 'The six months are over.'
+              : 'The remaining benefit is still available.'
+          }`,
+        ];
+      },
+    });
+
+    register('concepts/option-value', {
+      title: 'Is a two-week trial worth buying?',
+      intro: 'Compare building automatic matching now, testing it by hand first, or passing on the investment.',
+      fields: [
+        range('Chance matching works', 0, 100, 50, '%', 5),
+        range('Trial cost', 0, 6000, 1000, '$', 500),
+        toggle('Results arrive before the decision', true),
+      ],
+      explain:
+        'Assume a $10,000 build earns $24,000 if it works and $0 otherwise. A timely trial perfectly predicts success but loses $2,000 of potential benefit to delay. With late results you must commit or pass before learning anything. Figures are expected net dollars.',
+      draw([chance, cost, timely]) {
+        const p = chance / 100;
+        const build = p * 24000 - 10000;
+        const test = (timely ? p * 12000 : Math.max(0, build)) - cost;
+        const best = Math.max(build, test, 0);
+        const choices = [
+          ['Build now', build],
+          ['Trial first', test],
+          ['Pass', 0],
+        ].filter((row) => Math.abs(row[1] - best) < 1e-6);
+        const gain = test - Math.max(0, build);
+        return [
+          netBar('Build now', build) +
+            netBar('Trial first', test) +
+            pair('Pass', '$0') +
+            '<small>Expected net benefit · center line is zero</small>',
+          `${choices.map((row) => row[0]).join(' and ')} ${
+            choices.length > 1 ? 'tie' : 'has the highest expected value'
+          }. The trial ${gain >= 0 ? 'adds' : 'costs'} ${money(Math.abs(gain))} versus the best immediate choice.`,
+        ];
+      },
+    });
+
+    // Flow, constraints and competing demands
+    register('concepts/work-in-progress', {
+      title: 'Who can show a finished change first?',
+      intro: 'Two teams each have six jobs. Play through twelve days or move to any day.',
+      fields: [range('Team B · open job limit', 1, 6, 3), range('Day', 0, 12, 3, ' / 12')],
+      play: 1,
+      explain:
+        'Each job takes two team-days. A team shares one day of effort equally among its open jobs, refilling empty places as jobs finish. Team A works on one at a time. There is no switching cost. Both teams finish all work in twelve days.',
+      draw([limit, day]) {
+        function team(label, cap) {
+          let remaining = day;
+          const jobs = [];
+          while (jobs.length < 6) {
+            const n = Math.min(cap, 6 - jobs.length);
+            const fraction = Math.min(1, remaining / (2 * n));
+            for (let i = 0; i < n; i++) jobs.push(fraction);
+            remaining = Math.max(0, remaining - 2 * n);
+          }
+          const tiles = jobs.map((v) =>
+            v === 1
+              ? '<span class="done">✓</span>'
+              : `<span style="background:linear-gradient(to top,#a3d8c0 ${v * 100}%,#edf2ef 0)">${
+                  v ? Math.round(v * 100) + '%' : '–'
+                }</span>`
+          );
+          return (
+            pair(label, jobs.filter((v) => v === 1).length + ' of 6 done') +
+            '<div class="jobs">' +
+            tiles.join('') +
+            '</div>'
+          );
+        }
+        return [
+          team('Team A · limit 1', 1) + team('Team B · limit ' + limit, limit),
+          limit === 1
+            ? 'The teams have identical limits and finish together.'
+            : `First delivery comes on day 2 for A and day ${2 * limit} for B. Both finish on day 12.`,
+        ];
+      },
+    });
+
+    register('concepts/slack', {
+      title: 'Can the team keep its promises?',
+      intro: 'Allocate a 40-hour week, then add an unexpected payment incident.',
+      fields: [range('Time promised', 50, 100, 90, '%', 5), range('Incident work', 0, 20, 8, ' hours', 2)],
+      explain:
+        'Urgent support takes priority over planned work. The team has no overtime. Any hours left after promises and incidents are available for maintenance.',
+      draw([utilization, incident]) {
+        const planned = (40 * utilization) / 100;
+        const delivered = Math.min(planned, 40 - incident);
+        const spare = 40 - incident - delivered;
+        return [
+          pair('Planned', planned + ' h promised · ' + (40 - planned) + ' h slack') +
+            rail([planned], 40) +
+            pair('Actual', delivered + ' h delivered · ' + incident + ' h support') +
+            rail([delivered, incident], 40) +
+            '<small>Green shows planned work. Blue shows support.</small>',
+          planned > delivered
+            ? `${planned - delivered} promised hours move to next week.`
+            : `All promises fit. ${spare} hours remain for prevention.`,
+        ];
+      },
+    });
+
+    register('concepts/demand-mix', {
+      title: 'What takes most of the week?',
+      intro: 'Compare payment incidents with routine requests. Each routine request takes one hour.',
+      fields: [range('Incidents per 20 requests', 1, 19, 2), range('Hours per incident', 1, 20, 13.5, '', 0.5)],
+      explain:
+        'Request share counts each arrival once. Time share multiplies each category by its typical handling time. Both rows cover the same 20 requests.',
+      draw([count, hours]) {
+        const routine = 20 - count;
+        const urgent = count * hours;
+        const share = Math.round((100 * urgent) / (urgent + routine));
+        return [
+          pair('Requests', count + (count === 1 ? ' incident · ' : ' incidents · ') + routine + ' routine') +
+            rail([count, routine], 20) +
+            pair('Hours', urgent + ' h incidents · ' + routine + ' h routine') +
+            rail([urgent, routine], urgent + routine) +
+            '<small>Green shows incidents. Blue shows routine work.</small>',
+          `Incidents account for ${count * 5}% of requests and ${share}% of the time.`,
+        ];
+      },
+    });
+
+    register('concepts/failure-threshold', {
+      title: 'How far does an approval slip travel?',
+      intro:
+        'A new card processor needs approval before live testing. Move the approval date and watch the other commitments.',
+      fields: [
+        range('Approval delay', 0, 4, 2, ' weeks'),
+        range('Buffer before testing', 0, 3, 1, ' weeks'),
+        toggle('Prepare support independently'),
+      ],
+      explain:
+        'Approval starts in week one. Testing follows after the planned buffer, with one week each for tests and the studio switch. Support normally follows the switch. Independent preparation keeps the original support date. Outlined marks show original weeks.',
+      draw([slip, buffer, independent]) {
+        const shift = Math.max(0, slip - buffer);
+        const base = 2 + buffer;
+        const tasks = [
+          ['Approval', 1, slip],
+          ['Tests', base, shift],
+          ['Studio switch', base + 1, shift],
+          ['Support', base + 2, independent ? 0 : shift],
+        ];
+        const rows = tasks.map(([name, start, move]) => {
+          const marks = Array.from(
+            { length: 8 },
+            (_, i) =>
+              `<span style="text-align:center;border-radius:4px;${
+                i + 1 === start ? 'outline:1px dashed #47645f;' : ''
+              }${
+                i + 1 === start + move
+                  ? 'background:' + (move ? '#ab501f' : '#116657') + ';color:white;'
+                  : 'background:#edf2ef;'
+              }">${i + 1 === start + move ? start + move : ''}</span>`
+          );
+          return `<div class="schedule" aria-label="${name}, week ${start} to week ${
+            start + move
+          }"><span>${name}</span>${marks.join('')}</div>`;
+        });
+        const moved = tasks.slice(1).filter((t) => t[2] > 0).length;
+        return [
+          '<small>Scheduled week · original dates outlined</small>' + rows.join(''),
+          moved
+            ? `${moved} downstream dates move by ${shift} ${shift === 1 ? 'week' : 'weeks'}.`
+            : 'All three downstream dates hold.',
+        ];
+      },
+    });
+
+    register('concepts/unified-roadmap', {
+      title: 'What happens after four quarters?',
+      intro: 'Split 100 team-days each quarter between new features, maintenance and incoming repairs.',
+      fields: [
+        range('Maintenance per quarter', 0, 40, 5, ' days', 5),
+        range('Starting repair load', 0, 40, 10, ' days', 5),
+      ],
+      explain:
+        'Repairs take priority. Each quarter adds 15 days of new repair work. Each maintenance day prevents one day of future repairs. Repair demand cannot fall below zero. These rates are illustrative. Real teams can use their own repair history to estimate the effect.',
+      draw([budget, initial]) {
+        function project(plan) {
+          let load = initial,
+            total = 0;
+          const rows = [];
+          for (let q = 1; q <= 4; q++) {
+            const fixes = Math.min(load, 100);
+            const upkeep = Math.min(plan, 100 - fixes);
+            const features = 100 - fixes - upkeep;
+            total += features;
+            rows.push(
+              pair('Q' + q, `${features} / ${upkeep} / ${fixes} days`) + rail([features, upkeep, fixes], 100)
+            );
+            load = Math.max(0, load + 15 - upkeep);
+          }
+          return { rows: rows.join(''), total, load };
+        }
+        const now = project(budget),
+          baseline = project(0);
+        return [
+          '<small>Features (green) / maintenance (blue) / repairs (orange)</small>' + now.rows,
+          `${now.total} feature days this year versus ${baseline.total} with no maintenance. Next quarter starts with ${now.load} repair days versus ${baseline.load}.`,
+        ];
+      },
+    });
+
+    register('concepts/portfolio', {
+      title: 'Which bets depend on the same behavior?',
+      intro: 'Allocate 100 team-days across three bets. Then see what happens if households ignore dinner swaps.',
+      fields: [
+        range('Swap suggestions', 0, 100, 40, ' days', 5),
+        range('Share of remaining time for swap alerts', 0, 100, 50, '%', 10),
+        toggle('Households ignore swaps'),
+      ],
+      explain:
+        'Suggestions and alerts depend on households swapping meals. Grocery list accuracy also helps people who never swap. Exposed days indicate how much work needs a fresh review. They do not measure lost revenue.',
+      draw([suggestions, portion, failed]) {
+        const alerts = ((100 - suggestions) * portion) / 100,
+          lists = 100 - suggestions - alerts;
+        const exposed = suggestions + alerts;
+        const show = (name, value) => bar(name, value, 100, days(value), failed ? 'amber' : 'sea');
+        return [
+          '<small>Shared assumption · households swap meals</small><div class="branch">' +
+            show('Swap suggestions', suggestions) +
+            show('Swap alerts', alerts) +
+            '</div>' +
+            bar('List accuracy', lists, 100, days(lists), 'blue'),
+          failed
+            ? `Review ${num(exposed)} days of work. ${num(lists)} days still help households that never swap.`
+            : `${num(exposed)}% of the budget depends on a single behavior.`,
+        ];
+      },
+    });
+
+    // Measurement and experiments
+    register('methods/funnel-analysis', {
+      title: 'Where are households dropping out?',
+      intro:
+        '100 households choose dinners. Adjust the conversion at each step, then account for shoppers who only use paper.',
+      fields: [
+        range('Create a list', 0, 100, 80, '%', 5),
+        range('Open it at the shop', 0, 100, 50, '%', 5),
+        toggle('Half of those who skip the app use a printed list'),
+      ],
+      explain:
+        'Each percentage uses the preceding step as its denominator. Compare a five percentage point increase at either step, capped at 100%. Counts are expected averages. Paper use changes what the app can observe.',
+      draw([created, rate, paper]) {
+        const opened = (created * rate) / 100;
+        const printed = paper ? (created - opened) / 2 : 0;
+        const gain1 = ((Math.min(100, created + 5) - created) * rate) / 100;
+        const gain2 = ((Math.min(100, rate + 5) - rate) * created) / 100;
+        return [
+          bar('Choose dinners', 100, 100) +
+            bar('Create a list', created, 100) +
+            bar('Open in app', opened, 100) +
+            (paper ? bar('Use app or paper', opened + printed, 100, num(opened + printed), 'blue') : ''),
+          `Raise one rate by 5 points, up to 100%. Better list creation adds ${num(
+            gain1
+          )} app opens. Improving the second step adds ${num(gain2)}.${
+            paper ? ' Paper accounts for ' + num(printed) + ' more shoppers.' : ''
+          }`,
+        ];
+      },
+    });
+
+    register('methods/a-b-testing', {
+      title: 'How certain is the change in cooking?',
+      intro: 'Compare the share of households cooking a planned dinner with a standard or pantry-aware list.',
+      fields: [
+        choose('Households per group', ['200', '500', '1,000', '5,000', '20,000'], 1),
+        range('Standard list', 30, 50, 40, '%'),
+        range('Pantry-aware list', 30, 50, 42, '%'),
+      ],
+      explain:
+        'Assume independent random assignment by household and one planned analysis. The approximate 95% interval uses the difference in proportions plus or minus 1.96 standard errors. Here a change of 5 percentage points in either direction matters. The center band marks smaller effects.',
+      draw([index, a, b]) {
+        const n = [200, 500, 1000, 5000, 20000][index];
+        const diff = b - a;
+        const margin = 1.96 * Math.sqrt((a * (100 - a) + b * (100 - b)) / n);
+        const low = diff - margin,
+          high = diff + margin;
+        const pos = (v) => 50 + (v * 100) / 60;
+        const chart = `<div class="interval" aria-hidden="true"><em style="left:50%"></em>
+            <i style="left:${pos(low)}%;width:${pos(high) - pos(low)}%"></i><b style="left:${pos(diff)}%"></b></div>
+            <div class="ticks"><span>−30</span><span>0</span><span>+30 pp</span></div>`;
+        const verdict =
+          low >= 5
+            ? 'The interval supports a meaningful gain.'
+            : high <= -5
+            ? 'The interval supports a meaningful loss.'
+            : low > -5 && high < 5
+            ? 'The whole interval fits within ±5 points. Large effects look unlikely.'
+            : low <= 0 && high >= 0
+            ? 'Inconclusive. The interval includes zero and a meaningful change.'
+            : 'The direction is clearer, but the interval crosses the five-point boundary.';
+        return [
+          pair('Difference', num(diff) + ' percentage points') +
+            chart +
+            pair('Approx. 95% interval', num(low) + ' to ' + num(high) + ' pp') +
+            '<small>Shaded ends mark changes of 5 points or more.</small>',
+          verdict,
+        ];
+      },
+    });
+
+    register('concepts/guardrail-metric', {
+      title: 'When should reminders pause?',
+      intro: 'Try sending reminders more often. Check for reminders sent after a customer has already paid.',
+      fields: [
+        range('Reminders per week', 1, 5, 3),
+        range('Pause threshold', 1, 8, 4, '%'),
+        toggle('Inspect studios with slow bank feeds', true),
+      ],
+      explain:
+        'Illustrative scenario. Each extra weekly reminder cuts collection time by one day. The incorrect reminder rate is 0.4% per weekly reminder for regular feeds and 2% per reminder for slow feeds. Slow feeds account for 10% of reminders. Pause at or above the chosen threshold.',
+      draw([frequency, limit, segment]) {
+        const slow = 2 * frequency;
+        const all = 0.9 * frequency * 0.4 + 0.1 * slow;
+        const observed = segment ? slow : all;
+        const row = (name, value) => bar(name, value, 10, pct(value), value >= limit ? 'amber' : 'sea');
+        return [
+          bar('Collection time', 15 - frequency, 14, days(15 - frequency), 'blue') +
+            row('Already paid · all reminders', all) +
+            (segment ? row('Already paid · slow feeds', slow) : '') +
+            '<small>Incorrect reminders use a 0–10% scale.</small>',
+          observed >= limit
+            ? 'Pause and investigate. ' +
+              (all < limit
+                ? 'The overall rate hides harm in the slow-feed group.'
+                : 'The overall rate reached the threshold.')
+            : 'Below the threshold for ' +
+              (segment ? 'both groups shown.' : 'the overall rate. Check the slow-feed group before expanding.'),
+        ];
+      },
+    });
+
+    register('concepts/driver-tree', {
+      title: 'Which link depends on a belief?',
+      intro: 'Start with 1,000 households. How might cooking a first dinner relate to renewals?',
+      fields: [
+        range('Cook a first dinner', 0, 100, 75, '%', 5),
+        range('Renewal among cooks', 0, 100, 70, '%', 5),
+        toggle('Assume cooking has no effect on renewal'),
+      ],
+      explain:
+        'The current cohort has 60% cooks. Other households renew at 40%. The first scenario assumes extra cooks take on the same renewal rate as current cooks. The alternative assumes motivation explains the gap, keeping total renewals at the original mix as cooking changes.',
+      draw([rate, renew, confounded]) {
+        const cooks = 10 * rate;
+        const predicted = (cooks * renew) / 100 + (1000 - cooks) * 0.4;
+        const baseline = 6 * renew + 160;
+        const outcome = confounded ? baseline : predicted;
+        return [
+          pair('Starting households', '1,000') +
+            '<div class="branch">' +
+            bar('Cook', cooks, 1000) +
+            bar('Do not cook', 1000 - cooks, 1000, num(1000 - cooks), 'blue') +
+            '</div>' +
+            '<small>Prediction · depends on the assumption</small>' +
+            bar('Renewals', outcome, 1000, num(outcome), 'amber'),
+          confounded
+            ? 'More cooking alone leaves the renewal forecast unchanged. Motivation could explain both behaviors.'
+            : `At the original 60% cooking rate, ${num(baseline)} renew. The model predicts a change of ${num(
+                outcome - baseline
+              )}. What evidence supports that link?`,
+        ];
+      },
+    });
+
+    register('methods/support-ticket-analysis', {
+      title: 'Which problem looks bigger?',
+      intro: 'Compare complaints about a delayed bank feed and missing invoice references in the same week.',
+      fields: [
+        choose('Count', [
+          'Support tickets',
+          'Separate incidents',
+          'Affected studios',
+          'Incidents per 1,000 transfers',
+        ]),
+      ],
+      explain:
+        'Six studios contact support five times each about one shared bank outage across 2,000 transfers. Ten studios send 18 tickets about 12 separate reference issues across 6,000 transfers. These fictional counts describe reported problems only.',
+      draw([index]) {
+        const feed = [30, 1, 6, 0.5][index],
+          reference = [18, 12, 10, 2][index];
+        return [
+          compare(['Delayed feed', feed], ['Missing references', reference]),
+          [
+            'The feed generated more contacts. How many describe the same event?',
+            'One outage explains all 30 feed complaints. References caused more separate incidents.',
+            'Missing references affected more reporting studios. Silent customers are still unknown.',
+            'Per 1,000 transfers, reference incidents were four times as frequent. Check severity before prioritizing.',
+          ][index],
+        ];
+      },
+    });
+
+    // Keep input elements in place while the chart changes, including during keyboard use.
+    function mount(id) {
+      const model = models.get(id);
+      if (!model) return;
+      const panel = element('section', '', 'worked-example lab');
+      panel.dataset.example = id.split('/')[1];
+      panel.setAttribute('aria-label', model.title);
+      panel.innerHTML = `<div class="actions"><span class="eyebrow">Interactive example</span>
+          ${model.play !== undefined ? '<button type="button" class="play">Play</button>' : ''}
+          <button type="button" class="reset">Reset</button></div>
+          <h3>${model.title}</h3><small>${model.intro}</small>
+          <div class="fields ${model.paired ? 'paired' : ''}"></div><div class="plot"></div>
+          <output aria-live="polite"></output><details><summary>How this works</summary>${model.explain}</details>`;
+      const fields = panel.querySelector('.fields');
+      const plot = panel.querySelector('.plot');
+      const output = panel.querySelector('output');
+      let extra;
+      if (model.extra) {
+        const details = element('details');
+        extra = element('div', '', 'fields paired');
+        details.append(element('summary', model.extra), extra);
+        fields.after(details);
+      }
+      const controls = model.fields.map((field, i) => {
+        const label = element('label');
+        const control = element(field.options ? 'select' : 'input');
+        const current = element('b');
+        if (field.options) {
+          field.options.forEach((name, index) => control.add(new Option(name, index)));
+          label.append(field.name, control);
+        } else if (field.checkbox) {
+          control.type = 'checkbox';
+          label.className = 'check';
+          label.append(control, field.name);
+        } else {
+          Object.assign(control, { type: 'range', min: field.min, max: field.max, step: field.step });
+          const row = element('span', '', 'pair');
+          row.append(element('span', field.name), current);
+          label.append(row, control);
+        }
+        const secondary = extra && i >= model.fields.length / 2;
+        const prefix = extra ? (secondary ? 'Reminders · ' : 'References · ') : '';
+        control.setAttribute('aria-label', prefix + field.name);
+        (secondary ? extra : fields).append(label);
+        return { control, current, field };
+      });
+
+      const play = panel.querySelector('.play');
+      let timer;
+      function stop() {
+        clearInterval(timer);
+        timer = undefined;
+        if (play) play.textContent = 'Play';
+      }
+      function render() {
+        const values = controls.map(({ control, current, field }) => {
+          if (field.checkbox) return control.checked;
+          const value = Number(control.value);
+          if (!field.options) {
+            const unit = value === 1 ? field.unit.replace(/s$/, '') : field.unit;
+            current.textContent = unit === '$' ? money(value) : num(value) + unit;
+            control.setAttribute('aria-valuetext', current.textContent);
+          }
+          return value;
+        });
+        const [markup, reading] = model.draw(values);
+        plot.innerHTML = markup;
+        if (output.textContent !== reading) output.textContent = reading;
+      }
+      function reset() {
+        stop();
+        if (extra) extra.parentElement.open = false;
+        for (const { control, field } of controls) {
+          if (field.checkbox) control.checked = field.initial;
+          else control.value = field.initial;
+        }
+        render();
+      }
+      if (play)
+        play.onclick = () => {
+          if (timer !== undefined) return stop();
+          const { control, field } = controls[model.play];
+          if (control.valueAsNumber === field.max) control.value = field.min;
+          render();
+          play.textContent = 'Pause';
+          timer = setInterval(() => {
+            if (!panel.isConnected || overlay.hidden) return stop();
+            control.stepUp();
+            render();
+            if (control.valueAsNumber === field.max) stop();
+          }, 650);
+        };
+      panel.addEventListener('pointerdown', () => {
+        notePinned = true;
+      });
+      panel.addEventListener('input', () => {
+        notePinned = true;
+        stop();
+        render();
+      });
+      panel.querySelector('.reset').onclick = reset;
+      const exampleText = noteBody.querySelector('blockquote.example');
+      if (exampleText) exampleText.after(panel);
+      else noteBody.append(panel);
+      reset();
+    }
+
+    const groups = [
+      [
+        'Prioritization and investment',
+        [
+          'methods/rice-scoring',
+          'concepts/cost-of-delay',
+          'concepts/cost-of-delay-divided-by-duration',
+          'concepts/value-effort-curve',
+          'concepts/opportunity-cost',
+          'concepts/option-value',
+        ],
+      ],
+      [
+        'Capacity and systems',
+        [
+          'concepts/work-in-progress',
+          'concepts/batch-size',
+          'concepts/slack',
+          'concepts/demand-mix',
+          'concepts/failure-threshold',
+          'concepts/unified-roadmap',
+          'concepts/portfolio',
+        ],
+      ],
+      [
+        'Metrics and experiments',
+        [
+          'methods/funnel-analysis',
+          'concepts/cohort-analysis',
+          'methods/a-b-testing',
+          'concepts/guardrail-metric',
+          'concepts/driver-tree',
+          'concepts/feedback-delay',
+          'methods/support-ticket-analysis',
+        ],
+      ],
+    ];
+    for (const [heading, ids] of groups) {
+      const group = element('div');
+      group.append(element('h3', heading));
+      for (const id of ids) group.append(link(notes[id].title, id + '?example'));
+      byId('example-directory').querySelector('nav').append(group);
+    }
+    return { mount };
+  })();
+
   // Each example lives inside the note so it works in a standalone copy of the map.
   function setupExample() {
     const example = noteBody.querySelector('[data-example]');
@@ -682,6 +1449,7 @@
       noteTitle.textContent = notes[id].title;
       noteBody.innerHTML = notes[id].html;
       setupExample();
+      interactiveExamples.mount(id);
       linkDiagramNodes();
       noteBody.scrollTop = 0;
     }
@@ -689,6 +1457,7 @@
     diagramLink.href = '#' + id;
     diagramLink.hidden = current === id;
     overlay.hidden = false;
+    if (pinned && anchor === readCurrent) noteBody.scrollTop = 0;
     positionNote();
     if (pinned) noteTitle.focus({ preventScroll: true });
   }
@@ -864,7 +1633,16 @@
       canvas.scrollLeft = 0;
       fit(true);
     }
-    if (mode && Object.hasOwn(notes, path)) showNote(path, readCurrent, true);
+    if (mode && Object.hasOwn(notes, path)) {
+      showNote(path, readCurrent, true);
+      if (mode === 'example') {
+        const panel = noteBody.querySelector('[data-example]');
+        if (panel) {
+          noteBody.scrollTop += panel.getBoundingClientRect().top - noteBody.getBoundingClientRect().top - 8;
+          panel.querySelector('input,select,button.play')?.focus({preventScroll:true});
+        }
+      }
+    }
     clearSearch();
   }
   function navigate(target) {
