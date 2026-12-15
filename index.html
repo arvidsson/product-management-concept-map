@@ -233,6 +233,42 @@
   .lab .net { position: relative; }
   .lab .net::after { content: ''; position: absolute; left: 50%; height: 100%; border-left: 1px solid var(--ink); }
   .lab details:has(.fields) { margin: 0 0 12px; }
+  /* Decision exercises and timelines */
+  .lab .plot button {
+    background: white; border: 1px solid #a6bfb4; padding: 8px; border-radius: 6px; color: var(--green);
+    text-align: left; font: inherit; font-weight: 600; min-width: 0; overflow-wrap: anywhere;
+  }
+  .lab .plot button:hover:not(:disabled) { background: var(--wash); border-color: var(--sea); }
+  .lab .plot button[aria-pressed=true]:not(:disabled) { background: var(--sea); color: white; }
+  .lab .plot button:disabled { background: var(--wash); border-color: var(--line); cursor: default; color: var(--muted); }
+  .lab .choices { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+  .lab .choices button { flex: auto; text-align: center; }
+  .lab .sheet { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 5px; margin: 6px 0; }
+  .lab .cell { background: var(--wash); padding: 8px; border-radius: 6px; }
+  .lab .cell>b { display: block; font-size: 12px; color: var(--muted); }
+  .lab .cell button { width: 100%; margin-top: 5px; }
+  .lab .cell.hit { background: #e1f1e9; }
+  .lab .cell.warn { background: #fff0df; }
+  .lab .stack { display: grid; gap: 5px; margin: 7px 0; }
+  .lab .stack .cell { display: flex; flex-wrap: wrap; gap: 5px 10px; align-items: center; justify-content: space-between; }
+  .lab .stack button { width: auto; margin: 0; }
+  .lab .plot .finding { margin: 5px 0; padding: 6px 9px; border-left: 3px solid var(--blue); background: #edf3fa; }
+  .lab .plot .step { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; }
+  .lab .plot .step b { font-size: 12px; }
+  .lab .strip { display: grid; gap: 2px; margin: 6px 0 10px; }
+  .lab .strip span { min-width: 0; padding: 7px 0; text-align: center; font-size: 12px; border-radius: 3px; background: #edf2ef; }
+  .lab .strip .build { color: white; background: var(--sea); }
+  .lab .strip .learn { color: white; background: var(--blue); }
+  .lab .strip .review { color: white; background: var(--amber); }
+  .lab .strip .hold { background: #fae6d3; }
+  .lab .plot svg { display: block; width: 100%; margin: 4px 0; }
+  .lab .plot .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin: 6px 0; }
+  .lab .legend span::before { content:''; display: inline-block; width: 9px; height: 9px; background: var(--key); border-radius: 2px; margin-right: 4px; }
+  .lab .story { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px; }
+  .lab .story button { text-align: center; }
+  .lab .story .boundary { grid-column: 1/-1; border-top: 2px dashed var(--sea); color: var(--green); margin: 5px 0; font-size: 12px; }
+  .lab .plot .branch button { margin: 3px 0; }
+  @media(pointer:coarse) { .lab .plot button { min-height: 44px; } }
 </style>
 </head>
 <body>
@@ -278,7 +314,7 @@
       <p>Start with the map or search for a concept. Follow the arrows to see how ideas connect. On a concept page, choose <strong>Read note</strong> for a short explanation. Select any box inside a note to read about that idea.</p>
       <a class="start" href="#index">Explore core concepts →</a> <a class="method-link" href="#methods">Browse methods and practices →</a>
       <details id="example-directory">
-        <summary>Explore 20 interactive examples</summary>
+        <summary>Explore 35 interactive examples</summary>
         <nav aria-label="Interactive examples"></nav>
       </details>
       <h2>Two companies you’ll meet</h2>
@@ -1220,6 +1256,761 @@
       },
     });
 
+    // Button-driven exercises keep their decisions in the mounted note.
+    function move(key, label, selected, disabled = false) {
+      return `<button type="button" data-move="${key}"${
+        selected === undefined ? '' : ' aria-pressed="' + selected + '"'
+      }${disabled ? ' disabled' : ''}>${label}</button>`;
+    }
+    const choices = (buttons) => `<div class="choices">${buttons.join('')}</div>`;
+    const finding = (text) => `<div class="finding">${text}</div>`;
+    const strip = (cells, columns = cells.length) =>
+      `<div class="strip" style="grid-template-columns:repeat(${columns},minmax(0,1fr))">${cells
+        .map(([label, style]) => `<span class="${style}">${label}</span>`)
+        .join('')}</div>`;
+    const legend = (entries) =>
+      `<div class="legend">${entries
+        .map(([key, label]) => `<span style="--key:${key}">${label}</span>`)
+        .join('')}</div>`;
+    const weeks = (n) => num(n) + (n === 1 ? ' week' : ' weeks');
+
+    // Discovery and evidence
+    const claims = [
+      [
+        'Ingredients at home',
+        'Only one of five households could cook the suggested meal. The current suggestion rule needs work.',
+      ],
+      ['Still want to cook', 'Four of five households still wanted to cook after a late shift.'],
+      ['Prefer a photo', 'Two households chose a picture. Three chose a shorter cooking time.'],
+      ['Recognize swap icon', 'All five found the swap icon without help.'],
+    ];
+    const quadrants = [
+      'High stakes · weak evidence',
+      'High stakes · stronger evidence',
+      'Low stakes · weak evidence',
+      'Low stakes · stronger evidence',
+    ];
+    register('concepts/assumption-mapping', {
+      title: 'Which claim would you test first?',
+      intro:
+        'Pick a claim about dinner swaps. Reveal an observation, then move the claim by changing its evidence or stakes.',
+      explain:
+        'The rows show the consequence of being wrong. The columns show the strength of the evidence. A failed claim can have strong evidence against it. These five fictional observations invite judgment about what to test again.',
+      init: () => ({ positions: [0, 1, 2, 3], selected: 0, revealed: new Set() }),
+      act(s, key) {
+        if (key === 'observe') s.revealed.add(s.selected);
+        else if (key === 'evidence') s.positions[s.selected] ^= 1;
+        else if (key === 'stakes') s.positions[s.selected] ^= 2;
+        else s.selected = Number(key);
+      },
+      draw([], s) {
+        const i = s.selected,
+          q = s.positions[i];
+        const grid = quadrants
+          .map(
+            (title, j) =>
+              `<div class="cell ${j === 0 ? 'warn' : ''}"><b>${title}</b>${claims
+                .map(([name], k) => (s.positions[k] === j ? move(k, name, i === k) : ''))
+                .join('')}</div>`
+          )
+          .join('');
+        const priority = claims.filter((_, k) => s.positions[k] === 0).map(([name]) => name);
+        return [
+          '<div class="sheet">' +
+            grid +
+            '</div>' +
+            pair('Selected', claims[i][0]) +
+            (s.revealed.has(i) ? finding(claims[i][1]) : '') +
+            choices([
+              move(
+                'observe',
+                s.revealed.has(i) ? 'Evidence revealed' : 'Reveal evidence',
+                undefined,
+                s.revealed.has(i)
+              ),
+              move('evidence', q % 2 ? 'Weaker evidence' : 'Stronger evidence'),
+              move('stakes', q >= 2 ? 'Raise stakes' : 'Lower stakes'),
+            ]),
+          priority.length
+            ? 'High stakes with little evidence — ' + priority.join(', ') + '.'
+            : 'No claims remain in the priority cell. Check whether the stronger evidence challenges the plan.',
+        ];
+      },
+    });
+
+    const tests = [
+      [
+        'Show payer names',
+        'Four of five owners recognized the payer from the bank name. A trading alias confused the fifth.',
+        'Explore payer aliases before relying on names alone.',
+      ],
+      [
+        'Group by amount',
+        'Three studios had several clients paying the same amount.',
+        'An amount alone cannot reliably identify these payers.',
+      ],
+      [
+        'Request references',
+        'Only two of five payers could find the invoice number while paying.',
+        'Try placing a copyable reference beside the payment instructions.',
+      ],
+      [
+        'Suggest a match',
+        'Four bookkeepers rejected an ambiguous match when they saw the invoice dates.',
+        'Test whether showing dates still helps with recurring invoices.',
+      ],
+    ];
+    register('concepts/opportunity-solution-tree', {
+      title: 'Which branch deserves the next test?',
+      intro:
+        'Help owners spend less time checking overdue invoices. Run two tests, then choose which idea to pursue.',
+      explain:
+        'Each test costs one of two research sessions. The branches represent different customer needs. The fictional findings are clues from a small sample. Reset to compare a different pair of tests.',
+      init: () => ({ tried: [], pick: null }),
+      act(s, key) {
+        const i = Number(key.slice(1));
+        if (key.startsWith('p')) s.pick = i;
+        else if (s.tried.length < 2 && !s.tried.includes(i)) s.tried.push(i);
+      },
+      draw([], s) {
+        const full = s.tried.length === 2;
+        const tree = ['Who paid?', 'Which invoice did they pay?']
+          .map((question, j) => {
+            const rows = [2 * j, 2 * j + 1].map((i) => {
+              const done = s.tried.includes(i);
+              return (
+                '<div>' +
+                move('t' + i, (done ? '✓ ' : '') + tests[i][0], undefined, done || full) +
+                (done ? finding(tests[i][1]) : '') +
+                '</div>'
+              );
+            });
+            return '<div class="branch"><b>' + question + '</b>' + rows.join('') + '</div>';
+          })
+          .join('');
+        return [
+          pair('Reduce checking time', s.tried.length === 1 ? '1 test left' : 2 - s.tried.length + ' tests left') +
+            tree +
+            (full
+              ? '<b>Investigate next</b>' + choices(s.tried.map((i) => move('p' + i, tests[i][0], s.pick === i)))
+              : ''),
+          s.pick !== null
+            ? tests[s.pick][2]
+            : full
+            ? 'Which finding changes your next step? Pick a tested idea.'
+            : s.tried.length
+            ? 'Use the last session to challenge this finding or explore the other need.'
+            : 'Choose an idea under either customer question to reveal the result.',
+        ];
+      },
+    });
+
+    const linksInChain = [
+      'List updates correctly',
+      'Household cooks dinner',
+      'Plans another week',
+      'Renews subscription',
+    ];
+    register('concepts/hypothesis-chain', {
+      title: 'Where does the prediction break?',
+      intro: 'A household swaps dinner. Choose the first result that falls short and trace what remains unknown.',
+      fields: [choose('First missed prediction', [...linksInChain, 'All predictions met'], 1)],
+      explain:
+        'Each link is a separate hypothesis. Later outcomes remain untested here once an earlier prediction fails. Even a complete sequence can have other explanations.',
+      draw([failed]) {
+        const rows = linksInChain.map(
+          (label, i) =>
+            `<div class="cell step ${i === failed ? 'warn' : i < failed ? 'hit' : ''}"><span>${
+              i + 1
+            } · ${label}</span><b>${i === failed ? 'Missed' : i < failed ? 'Observed' : 'Unknown'}</b></div>`
+        );
+        return [
+          '<div class="stack">' + rows.join('') + '</div>',
+          [
+            'Check whether the old ingredients stayed on the list after the swap.',
+            'The list is accurate. Watch what happens between shopping and dinner before changing the swap screen.',
+            'Dinner worked. Ask what made starting the next week difficult.',
+            'Families kept planning. Investigate price and other reasons for leaving.',
+            'The sequence held. A comparison group could help test whether swaps made the difference.',
+          ][failed],
+        ];
+      },
+    });
+
+    register('concepts/experimentability', {
+      title: 'How many times can we learn?',
+      intro:
+        'A decision is due in twelve weeks. Each trial must finish and produce evidence before the next one starts.',
+      fields: [
+        range('Run a trial', 1, 6, 1, ' weeks'),
+        range('Wait for feedback', 0, 12, 2, ' weeks'),
+        range('Wait for a partner each time', 0, 4, 1, ' weeks'),
+        toggle('Need two weeks to undo each change'),
+      ],
+      explain:
+        'Each cycle includes partner time, the trial, the wait for evidence and any rollback. Assume cleanup must finish by the deadline. The last partial cycle shows what would still be in progress.',
+      draw([trial, wait, partner, undo]) {
+        const phases = [
+          [partner, 'hold'],
+          [trial, 'build'],
+          [wait, 'learn'],
+          [undo ? 2 : 0, 'review'],
+        ];
+        const cycle = phases.flatMap(([n, style]) => Array(n).fill(style));
+        const count = Math.floor(12 / cycle.length);
+        const cells = Array.from({ length: 12 }, (_, i) => [
+          (i + 1) % cycle.length === 0 ? '✓' : i + 1,
+          cycle[i % cycle.length],
+        ]);
+        return [
+          pair('One cycle', weeks(cycle.length)) +
+            strip(cells) +
+            legend([
+              ['#fae6d3', 'Partner'],
+              ['var(--sea)', 'Trial'],
+              ['var(--blue)', 'Feedback'],
+              ['var(--amber)', 'Undo'],
+            ]),
+          count
+            ? `${count} complete ${count === 1 ? 'cycle fits' : 'cycles fit'}. ${
+                12 % cycle.length
+                  ? weeks(12 % cycle.length) + ' left after the last one.'
+                  : 'The final cycle ends in week 12.'
+              }`
+            : `The first cycle runs ${weeks(cycle.length - 12)} past the decision. What could you learn sooner?`,
+        ];
+      },
+    });
+
+    const decisions = ['Continue', 'Change the plan', 'Investigate', 'Stop'];
+    register('concepts/learning-review', {
+      title: 'Would you fund another round?',
+      intro:
+        '100 new households receive a three-dinner plan. Predict how many will cook within two days. The last group had 40.',
+      fields: [range('Your prediction', 0, 100, 60, ' households', 1)],
+      explain:
+        'Make a prediction before looking at the results. Each stage reveals another observation from a fictional trial. The comparison with a prior group cannot establish what caused the change.',
+      init: () => ({ stage: 0, decision: null }),
+      locked: (s) => s.stage > 0,
+      act(s, key) {
+        if (key === 'reveal') s.stage++;
+        else s.decision = Number(key);
+      },
+      draw([prediction], s) {
+        const data = [
+          ['Saw the offer', 90],
+          ['Made a grocery list', 72],
+          ['Cooked in two days', 42],
+        ];
+        const bars = data
+          .slice(0, s.stage)
+          .map(([label, n]) => bar(label, n, 100))
+          .join('');
+        const gap = 42 - prediction;
+        const feedback = [
+          'Before expanding, test whether the small increase holds for a comparable group.',
+          'Try fixing stale grocery lists after swaps. Predict how many more households will cook.',
+          'Watch the 30 households who made a list but did not cook. Was the list usable?',
+          'Check whether one low-cost repair could address the gap before retiring the plan.',
+        ];
+        return [
+          bar('Predicted cooks', prediction, 100, num(prediction), 'blue') +
+            bars +
+            (s.stage < 3
+              ? choices([
+                  move(
+                    'reveal',
+                    ['Lock prediction and reveal reach', 'Reveal list creation', 'Reveal dinners cooked'][s.stage]
+                  ),
+                ])
+              : finding(
+                  `42 cooked, ${
+                    gap === 0 ? 'as predicted' : Math.abs(gap) + (gap > 0 ? ' above' : ' below') + ' your prediction'
+                  }. Several households found stale ingredients after a swap.`
+                ) + choices(decisions.map((d, i) => move(i, d, s.decision === i)))),
+          s.decision !== null
+            ? feedback[s.decision]
+            : [
+                'What result would change your mind?',
+                'Most households saw the offer. Did they use it?',
+                'A grocery list is an intermediate step. Did it lead to dinner?',
+                'Two more households cooked than in the previous group. Choose what to do next.',
+              ][s.stage],
+        ];
+      },
+    });
+
+    // Planning and delivery
+    register('concepts/2-6-4-1-quarter', {
+      title: 'How many shopping trips are left?',
+      intro: 'Move the grocery list release. Keep two weeks for discovery and the final week for a decision.',
+      fields: [range('Release at the end of week', 3, 12, 8), range('Weeks between shopping tests', 1, 4, 1)],
+      explain:
+        'The first shopping test comes one full testing interval after release. Each visit can lead to one update. The original 2–6–4–1 plan assumes a week-eight launch and weekly visits.',
+      draw([release, gap]) {
+        const count = Math.floor((12 - release) / gap);
+        const cells = Array.from({ length: 13 }, (_, i) => {
+          const w = i + 1;
+          const visit = w > release && w <= 12 && (w - release) % gap === 0;
+          return [visit ? '✓' : w, w <= 2 ? 'hold' : w <= release ? 'build' : w <= 12 ? 'learn' : 'review'];
+        });
+        return [
+          strip(cells) +
+            legend([
+              ['#fae6d3', 'Explore'],
+              ['var(--sea)', 'Build'],
+              ['var(--blue)', 'Improve'],
+              ['var(--amber)', 'Decide'],
+            ]) +
+            pair('Weeks in each phase', `2 · ${release - 2} · ${12 - release} · 1`) +
+            pair('Shopping tests ✓', count),
+          count >= 4
+            ? 'Four updates still fit before the decision.'
+            : count === 0
+            ? 'The team must decide before seeing a shopping test.'
+            : `Only ${count} of four planned updates ${count === 1 ? 'fits' : 'fit'}. What could ship earlier?`,
+        ];
+      },
+    });
+
+    register('concepts/last-responsible-moment', {
+      title: 'Can we wait for Friday’s interviews?',
+      intro:
+        'The shopping team needs a grocery list decision before it starts work. Move the deadline and allow for preparation.',
+      fields: [
+        choose('Partner starts in the morning', ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']),
+        range('Preparation time', 0, 3, 0, ' workdays'),
+        range('Rework allowance', 0, 2, 0, ' workdays'),
+      ],
+      explain:
+        'Count back full working days from the start of the partner’s work. A handoff happens at the end of a working day. Interviews finish before the Friday handoff. Weekends are unavailable.',
+      draw([start, prep, rework]) {
+        const dates = ['Fri', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+        const deadline = 6 + start,
+          last = deadline - prep - rework - 1;
+        const names = [
+          'Previous Friday',
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Interview Friday',
+          'Next Monday',
+          'Next Tuesday',
+          'Next Wednesday',
+          'Next Thursday',
+          'Next Friday',
+        ];
+        const cells = dates.map((d, i) => [
+          d,
+          i === last ? 'build' : i === deadline ? 'review' : i > last && i < deadline ? 'learn' : '',
+        ]);
+        return [
+          pair('Last handoff', names[last]) +
+            (last === 0 ? finding('Send the decision the Friday before interview week.') : '') +
+            '<small>Interview week</small>' +
+            strip(cells.slice(1, 6)) +
+            '<small>Partner’s week</small>' +
+            strip(cells.slice(6)) +
+            legend([
+              ['var(--sea)', 'Handoff'],
+              ['var(--blue)', 'Preparation or rework'],
+              ['var(--amber)', 'Partner starts'],
+            ]),
+          last < 5
+            ? `The interviews finish ${5 - last} working ${
+                5 - last === 1 ? 'day' : 'days'
+              } too late. Move them earlier or renegotiate the start.`
+            : last === 5
+            ? 'Friday’s findings can inform the handoff that same afternoon.'
+            : `There ${last === 6 ? 'is' : 'are'} ${last - 5} working ${
+                last === 6 ? 'day' : 'days'
+              } after the interviews to decide.`,
+        ];
+      },
+    });
+
+    const betNames = [
+      'Live grocery lists',
+      'Dinner swaps',
+      'Pantry check',
+      'Meal reminders',
+      'Leftovers',
+      'Recipe filters',
+      'Easy lunches',
+      'Budget meals',
+    ];
+    const arrivals = [
+      ['Late-shift meals', 'Interviews suggest that late shifts disrupt dinner.'],
+      ['Shared lists', 'Two shoppers bought the same ingredients.'],
+      ['Smaller portions', 'Families reported throwing away leftovers.'],
+      ['Offline lists', 'Shoppers lost signal inside the store.'],
+    ];
+    register('concepts/eight-bet-board', {
+      title: 'What earns a place on the board?',
+      intro:
+        'One active bet, one under investigation and six options. Decide whether to admit the new idea, then advance six weeks.',
+      explain:
+        'Each six-week round closes the active bet, promotes the investigation and opens a new investigation. Replace an option immediately to admit a new idea, or decline it. A reserve idea fills the open slot. Four rounds cover 24 weeks.',
+      init: () => ({ board: [...betNames], round: 0, log: [], admitted: false }),
+      act(s, key) {
+        if (s.round >= arrivals.length) return;
+        const i = Number(key.slice(1)),
+          idea = arrivals[s.round][0];
+        if (key.startsWith('r') && !s.admitted) {
+          s.log.push(idea + ' replaced ' + s.board[i] + '.');
+          s.board[i] = idea;
+          s.admitted = true;
+        } else if (key.startsWith('a') && i >= 2 && i < 8) {
+          const next = s.board.splice(i, 1)[0],
+            done = s.board.shift();
+          s.board.splice(1, 0, next);
+          s.board.push(['Quick breakfasts', 'Family favorites', 'Ingredient swaps', 'Weekly budgets'][s.round]);
+          s.log.push(`${done} closed. Investigating ${next}.${s.admitted ? '' : ' Declined ' + idea + '.'}`);
+          s.round++;
+          s.admitted = false;
+        } else if (key === 'pass') {
+          s.log.push('Declined ' + idea + '.');
+          s.admitted = true;
+        }
+      },
+      draw([], s) {
+        const next = arrivals[s.round];
+        const list = s.board
+          .slice(2)
+          .map((name, i) =>
+            next ? move((s.admitted ? 'a' : 'r') + (i + 2), name) : `<div class="cell">${name}</div>`
+          );
+        const prompt =
+          next && !s.admitted
+            ? finding('<b>New · ' + next[0] + '</b><br>' + next[1]) + 'Select one option to replace.'
+            : next
+            ? 'Select the next investigation to advance six weeks.'
+            : 'All four rounds complete.';
+        return [
+          pair('Week ' + s.round * 6, '8 of 8 slots') +
+            '<div class="sheet"><div class="cell hit"><b>Active</b>' +
+            s.board[0] +
+            '</div><div class="cell"><b>Investigating</b>' +
+            s.board[1] +
+            '</div></div>' +
+            prompt +
+            '<div class="sheet">' +
+            list.join('') +
+            '</div>' +
+            (next && !s.admitted ? choices([move('pass', 'Decline the new idea')]) : ''),
+          s.log.at(-1) || 'What would the team give up to make room for this idea?',
+        ];
+      },
+    });
+
+    const journey = [
+      'Import transfer',
+      'Select invoice',
+      'Confirm payment',
+      'Reverse a mistake',
+      'Bulk matching',
+      'Custom labels',
+    ];
+    register('methods/user-story-mapping', {
+      title: 'Can a bookkeeper finish the task?',
+      intro: 'Select a card to move it across the release boundary. Fit a complete payment journey into four slots.',
+      explain:
+        'Assume equal effort per card. A usable release must let bookkeepers import a transfer, find the invoice, confirm payment and undo a mistaken match. Bulk matching and custom labels can wait.',
+      init: () => ({ included: new Set([0, 1, 2, 4]) }),
+      act(s, key) {
+        const i = Number(key);
+        if (s.included.has(i)) s.included.delete(i);
+        else s.included.add(i);
+      },
+      draw([], s) {
+        const cards = (now) => journey.map((j, i) => (s.included.has(i) === now ? move(i, j, now) : '')).join('');
+        const missing = journey.slice(0, 4).filter((_, i) => !s.included.has(i));
+        const count = s.included.size;
+        return [
+          pair('First release', count + ' of 4 slots') +
+            '<div class="story">' +
+            cards(true) +
+            '<div class="boundary">Later releases ↓</div>' +
+            cards(false) +
+            '</div>' +
+            '<div class="branch">' +
+            journey
+              .slice(0, 4)
+              .map((j, i) => (s.included.has(i) ? '✓ ' : '○ ') + j)
+              .join(' → ') +
+            '</div>',
+          missing.length
+            ? 'The journey breaks at “' +
+              missing[0] +
+              '”. ' +
+              (count >= 4 ? 'Which extra can wait?' : 'Move the missing step into this release.')
+            : count > 4
+            ? 'The journey works, but the release exceeds capacity. Defer an optional feature.'
+            : 'The complete journey fits, including recovery from a mistake.',
+        ];
+      },
+    });
+
+    register('methods/cycle-time-analysis', {
+      title: 'How long would you allow for a fix?',
+      intro:
+        'Start with 20 completed fixes. Add unusually slow cases and compare the average with a chosen percentile.',
+      fields: [range('Additional 20-day fixes', 0, 6, 0), range('Forecast percentile', 50, 100, 85, '%', 5)],
+      explain:
+        'Each dot is a completed fix. Sort the times and take the first value that covers the chosen share of cases, rounding the rank up. The nine-day open fix stays outside this sample. The history describes similar past work and cannot guarantee a finish date.',
+      draw([outliers, p]) {
+        const times = [2, 3, 3, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 7, 7, 8, 8, 10, 11, 14, ...Array(outliers).fill(20)];
+        const n = times.length,
+          cutoff = times[Math.ceil((n * p) / 100) - 1],
+          mean = times.reduce((a, b) => a + b) / n;
+        const median = (times[Math.floor((n - 1) / 2)] + times[Math.floor(n / 2)]) / 2;
+        const x = (d) => 6 + 14 * d;
+        const dots = times
+          .map(
+            (d, i) =>
+              `<circle cx="${x(d)}" cy="${82 - 12 * (i - times.indexOf(d))}" r="5" fill="${
+                d <= cutoff ? '#116657' : '#ab501f'
+              }"/>`
+          )
+          .join('');
+        return [
+          pair('Completed fixes', n) +
+            `<svg viewBox="0 0 296 96" aria-hidden="true"><rect x="4" y="5" width="${
+              x(cutoff) + 2
+            }" height="86" fill="#e1f1e9"/>${dots}${line(x(cutoff) + 6, 5, x(cutoff) + 6, 91, '#116657')}</svg>` +
+            '<div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20 days</span></div>' +
+            pair('Mean', days(mean)) +
+            pair('Median', days(median)) +
+            pair('P' + p, days(cutoff)),
+          `${times.filter((d) => d <= cutoff).length} of ${n} finished within ${days(
+            cutoff
+          )}. The open fix at day nine is ${9 > cutoff ? 'past' : 9 === cutoff ? 'at' : 'below'} this mark.`,
+        ];
+      },
+    });
+
+    // Organization and feedback loops
+    register('concepts/goodhart-s-law', {
+      title: 'Which cases count as a success?',
+      intro: 'A team handles 100 overdue invoices. Change what earns credit and see what the bookkeepers experience.',
+      fields: [
+        choose('Reward', ['Close the ticket', 'Correct the balance', 'Keep cases resolved']),
+        range('Pressure to meet the target', 0, 100, 75, '%'),
+      ],
+      explain:
+        'This fictional model starts with 60 correct balances and 10 premature closures. At full pressure, a closure target shifts 12 corrections into 38 extra premature closures. A balance target adds 20 corrections and removes five premature closures. A durable resolution target adds 14 corrections and removes all premature closures. Half of prematurely closed cases return, rounded to the nearest case.',
+      draw([rule, pressure]) {
+        const resolved = 60 + Math.round(([-12, 20, 14][rule] * pressure) / 100);
+        const early = 10 + Math.round(([38, -5, -10][rule] * pressure) / 100);
+        const closed = resolved + early,
+          reopened = Math.round(early / 2);
+        return [
+          bar('Tickets closed today', closed, 100) +
+            bar('Balances corrected', resolved, 100, num(resolved), 'blue') +
+            bar('Cases reopened later', reopened, 100, num(reopened), 'amber'),
+          `${early} of ${closed} closed cases still show a wrong balance. ${
+            rule === 0 && pressure
+              ? 'Faster closure earns credit even when the customer still needs help.'
+              : 'Which cases would you check before trusting the score?'
+          }`,
+        ];
+      },
+    });
+
+    const management = ['Add daily reports', 'Replan together', 'Reduce scope', 'Keep the plan'];
+    register('concepts/planning-escalation-loop', {
+      title: 'Can you recover from a missed release?',
+      intro: 'A bank format change puts the team behind. Choose a response each week for twelve weeks.',
+      explain:
+        'The team has 20 hours a week, 16 new hours of work and an initial six-hour backlog. Daily reports add two weekly hours up to a ten-hour cap. Replanning uses four hours once and removes three recurring report hours. Cutting scope defers six hours of new work. Each week with a backlog raises pressure by one and adds an hour of reporting next week. A clear week eases both. This is one possible management response.',
+      init: () => ({ history: [], backlog: 6, report: 3, pressure: 2, deferred: 0 }),
+      act(s, key) {
+        if (s.history.length >= 12) return;
+        const action = Number(key);
+        const reporting = Math.min(10, Math.max(0, s.report + [2, -3, 0, 0][action]));
+        const delivery = 20 - reporting - (action === 1 ? 4 : 0);
+        const cut = action === 2 ? 6 : 0;
+        s.deferred += cut;
+        s.backlog = Math.max(0, s.backlog + 16 - cut - delivery);
+        const shift = s.backlog ? 1 : -1;
+        s.pressure = Math.max(0, Math.min(5, s.pressure + shift));
+        s.report = Math.min(10, Math.max(0, reporting + shift));
+        s.history.push({ action, reporting, delivery, backlog: s.backlog });
+      },
+      draw([], s) {
+        const n = s.history.length,
+          last = s.history.at(-1);
+        const track = Array.from({ length: 12 }, (_, i) => [
+          i + 1,
+          i >= n ? '' : s.history[i].backlog ? 'review' : 'build',
+        ]);
+        const ceiling = Math.max(12, ...s.history.map((v) => v.backlog));
+        const bars = s.history
+          .map(
+            (v, i) =>
+              `<rect x="${i * 24 + 3}" width="18" y="${78 - (v.backlog * 72) / ceiling}" height="${
+                (v.backlog * 72) / ceiling
+              }" fill="#ab501f"/>`
+          )
+          .join('');
+        const miss = s.history.filter((v) => v.backlog).length;
+        return [
+          pair(n === 12 ? 'Week 12 complete' : 'Choose for week ' + (n + 1), 'Pressure ' + s.pressure + ' / 5') +
+            strip(track) +
+            legend([
+              ['var(--amber)', 'Behind'],
+              ['var(--sea)', 'Caught up'],
+            ]) +
+            pair('Unfinished work', s.backlog + ' h') +
+            (n
+              ? `<small>Backlog by week · 0 to ${ceiling} h</small><svg viewBox="0 0 288 80" aria-label="Weekly backlog in hours: ${s.history
+                  .map((v) => v.backlog)
+                  .join(', ')}" role="img">${bars}${line(0, 79, 288, 79, '#a6bbb4')}</svg>`
+              : '') +
+            pair('Scope deferred', s.deferred + ' h') +
+            (n < 12
+              ? pair('Reports planned this week', s.report + ' h') +
+                choices(management.map((label, i) => move(i, label)))
+              : ''),
+          !n
+            ? 'Start with six hours of unfinished work. What will protect time to fix the importer?'
+            : n === 12
+            ? `Behind in ${miss} of 12 weeks. ${s.backlog} hours remain and ${s.deferred} hours were deferred. Reset to compare a different approach.`
+            : `Week ${n} · ${management[last.action]}. ${last.delivery} hours available for delivery. ${
+                last.backlog ? 'A missed target adds reporting pressure.' : 'Catching up eases reporting pressure.'
+              }`,
+        ];
+      },
+    });
+
+    register('concepts/strategic-whiplash', {
+      title: 'Does either priority get a fair trial?',
+      intro:
+        'Switch the team between invoice layouts and payment matching. Each needs uninterrupted time to produce useful evidence.',
+      fields: [
+        range('Change direction every', 1, 12, 3, ' weeks'),
+        range('Time to useful evidence', 1, 12, 4, ' weeks'),
+      ],
+      explain:
+        'A check marks the first week with usable evidence. Each switch starts a new trial and interrupts the previous one. Count one result per trial that lasts long enough. In practice, some work survives a switch. This example assumes that interrupted tests must restart.',
+      draw([interval, delay]) {
+        let results = 0;
+        const cells = Array.from({ length: 12 }, (_, i) => {
+          const ready = i % interval === delay - 1;
+          if (ready) results++;
+          return [ready ? '✓' : i + 1, Math.floor(i / interval) % 2 ? 'learn' : 'build'];
+        });
+        const switches = Math.floor(11 / interval);
+        return [
+          strip(cells) +
+            legend([
+              ['var(--sea)', 'Layouts'],
+              ['var(--blue)', 'Matching'],
+            ]) +
+            pair('Changes of direction', switches) +
+            pair('Trials with evidence ✓', results) +
+            pair('Interrupted before evidence', delay > interval ? switches : 0),
+          results
+            ? `The first result arrives in week ${delay}. Check what it says before switching again.`
+            : `A change every ${weeks(interval)} interrupts a ${delay}-week test. Give one trial at least ${weeks(
+                delay
+              )}.`,
+        ];
+      },
+    });
+
+    function paymentLoop(policy) {
+      let errors = 8;
+      return Array.from({ length: 7 }, () => {
+        const support = Math.ceil(errors * (policy === 1 ? 0.5 : 1));
+        const verification = Math.max(policy === 2 ? 8 : 0, 12 - support);
+        const next = Math.max(0, Math.round((policy === 3 ? 10 : 14) - verification));
+        const row = { errors, support, verification };
+        errors = next;
+        return row;
+      });
+    }
+    register('concepts/causal-loop-diagram', {
+      title: 'Where would you break the error loop?',
+      intro: 'Payment errors create support work. Support leaves less time to verify the next release.',
+      fields: [
+        choose(
+          'Intervention',
+          ['No change', 'Halve support time', 'Protect 8 verification hours', 'Prevent 4 errors at source'],
+          2
+        ),
+        range('Release to inspect', 1, 6, 3, ' / 6'),
+      ],
+      explain:
+        'Start with eight errors. Each takes one support hour, rounded up in total. Verification gets the remainder of 12 hours. Every verification hour prevents one of 14 potential errors in the next release. Support beyond 12 hours runs into overtime. Protecting verification shifts excess support to another team. Prevention removes four potential errors each round.',
+      draw([policy, round]) {
+        const rows = paymentLoop(policy),
+          base = paymentLoop(0);
+        const row = rows[round - 1],
+          next = rows[round].errors;
+        const points = (series) => series.map((v, i) => `${9 + 45 * i},${96 - 6 * v.errors}`).join(' ');
+        const chart = `<svg viewBox="0 0 288 104" aria-hidden="true">
+              <polyline points="${points(
+                base
+              )}" stroke="#ab501f" stroke-width="3" stroke-dasharray="4 4" fill="none"/>
+              <polyline points="${points(rows)}" stroke="#116657" stroke-width="2.5" fill="none"/>
+              ${line(9 + 45 * round, 6, 9 + 45 * round, 99, '#47645f')}
+              <circle cx="${9 + 45 * round}" cy="${96 - next * 6}" r="5" fill="#116657"/></svg>`;
+        return [
+          '<div class="branch">' +
+            pair('Payment errors', row.errors) +
+            pair('↓ Support required', row.support + ' h') +
+            pair('↓ Verification left', row.verification + ' h') +
+            pair('↺ Next release', next + ' errors') +
+            '</div>' +
+            legend([
+              ['var(--sea)', 'Selected policy'],
+              ['var(--amber)', 'No change'],
+            ]) +
+            chart +
+            '<div class="ticks"><span>Release 1</span><span>Release 7</span></div>',
+          `Release ${round + 1} has ${next} errors versus ${base[round].errors} without intervention.${
+            policy === 2 && row.support > 4 ? ' Another team covers ' + (row.support - 4) + ' support hours.' : ''
+          }`,
+        ];
+      },
+    });
+
+    register('concepts/rollup-fallacy', {
+      title: 'Which percentage should you report?',
+      intro: 'Two teams correct overdue balances. Team A resolves 90% of its cases and Team B resolves 50%.',
+      fields: [
+        range('Cases for team A', 10, 200, 20, '', 10),
+        range('Cases for team B', 10, 200, 180, '', 10),
+        choose('Give equal weight to', ['Each team', 'Each case']),
+      ],
+      explain:
+        'The team average adds two percentages and divides by two. The case average adds resolved cases and divides by all cases. Both answer useful questions when the teams use the same definition of resolved.',
+      draw([a, b, byCase]) {
+        const resolved = 0.9 * a + 0.5 * b,
+          combined = (100 * resolved) / (a + b);
+        return [
+          pair('Team A', num(0.9 * a) + ' of ' + a + ' · 90%') +
+            pair('Team B', num(0.5 * b) + ' of ' + b + ' · 50%') +
+            rail(byCase ? [a, b] : [1, 1], byCase ? a + b : 2) +
+            legend([
+              ['var(--sea)', 'A weight ' + pct(byCase ? (100 * a) / (a + b) : 50)],
+              ['var(--blue)', 'B weight ' + pct(byCase ? (100 * b) / (a + b) : 50)],
+            ]) +
+            bar('Average team rate', 70, 100, '70%', byCase ? 'blue' : 'sea') +
+            bar('All cases pooled', combined, 100, pct(combined), byCase ? 'sea' : 'blue'),
+          byCase
+            ? `${num(resolved)} of ${a + b} cases were resolved. The overall rate is ${pct(combined)}.`
+            : `The two team rates average 70%. ${
+                a === b
+                  ? 'The teams handle equal volumes, so both answers match.'
+                  : 'The smaller team counts as much as the larger one.'
+              }`,
+        ];
+      },
+    });
+
     // Keep input elements in place while the chart changes, including during keyboard use.
     function mount(id) {
       const model = models.get(id);
@@ -1243,7 +2034,7 @@
         details.append(element('summary', model.extra), extra);
         fields.after(details);
       }
-      const controls = model.fields.map((field, i) => {
+      const controls = (model.fields || []).map((field, i) => {
         const label = element('label');
         const control = element(field.options ? 'select' : 'input');
         const current = element('b');
@@ -1274,6 +2065,7 @@
         timer = undefined;
         if (play) play.textContent = 'Play';
       }
+      let state;
       function render() {
         const values = controls.map(({ control, current, field }) => {
           if (field.checkbox) return control.checked;
@@ -1285,12 +2077,14 @@
           }
           return value;
         });
-        const [markup, reading] = model.draw(values);
+        for (const { control } of controls) control.disabled = model.locked?.(state) ?? false;
+        const [markup, reading] = model.draw(values, state);
         plot.innerHTML = markup;
         if (output.textContent !== reading) output.textContent = reading;
       }
       function reset() {
         stop();
+        state = model.init?.();
         if (extra) extra.parentElement.open = false;
         for (const { control, field } of controls) {
           if (field.checkbox) control.checked = field.initial;
@@ -1319,6 +2113,21 @@
         notePinned = true;
         stop();
         render();
+      });
+      if (model.act) plot.addEventListener('click', event => {
+        const button = event.target.closest('button[data-move]');
+        if (!button || button.disabled) return;
+        // Replacing a button would otherwise look like a click outside the overlay.
+        event.stopPropagation();
+        notePinned = true;
+        const key = button.dataset.move;
+        model.act(state, key);
+        render();
+        const actions = Array.from(plot.querySelectorAll('button:enabled'));
+        const focus = actions.find(next => next.dataset.move === key) || actions[0] || output;
+        if (focus === output) output.tabIndex = -1;
+        focus.focus({ preventScroll: true });
+        if (event.detail === 0) focus.scrollIntoView({ block: 'nearest' });
       });
       panel.querySelector('.reset').onclick = reset;
       const exampleText = noteBody.querySelector('blockquote.example');
@@ -1363,6 +2172,27 @@
           'methods/support-ticket-analysis',
         ],
       ],
+      ['Discovery and evidence', [
+        'concepts/assumption-mapping',
+        'concepts/opportunity-solution-tree',
+        'concepts/hypothesis-chain',
+        'concepts/experimentability',
+        'concepts/learning-review',
+      ]],
+      ['Planning and delivery', [
+        'concepts/2-6-4-1-quarter',
+        'concepts/last-responsible-moment',
+        'concepts/eight-bet-board',
+        'methods/user-story-mapping',
+        'methods/cycle-time-analysis',
+      ]],
+      ['Organizational behavior', [
+        'concepts/goodhart-s-law',
+        'concepts/planning-escalation-loop',
+        'concepts/strategic-whiplash',
+        'concepts/causal-loop-diagram',
+        'concepts/rollup-fallacy',
+      ]],
     ];
     for (const [heading, ids] of groups) {
       const group = element('div');
@@ -1639,7 +2469,7 @@
         const panel = noteBody.querySelector('[data-example]');
         if (panel) {
           noteBody.scrollTop += panel.getBoundingClientRect().top - noteBody.getBoundingClientRect().top - 8;
-          panel.querySelector('input,select,button.play')?.focus({preventScroll:true});
+          panel.querySelector('input,select,button.play,button[data-move]:enabled')?.focus({preventScroll:true});
         }
       }
     }
